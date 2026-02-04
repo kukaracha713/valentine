@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Comic Sans MS', cursive;
+        overflow: hidden;
+
+        background: linear-gradient(
+            270deg,
+            #ff9a9e,
+            #fad0c4,
+            #ffd1ff,
+            #ffc3a0
+        );
+        background-size: 800% 800%;
+        animation: gradientMove 12s ease infinite;
+    }
+
+    @keyframes gradientMove {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* Glowing hearts background */
+    .glow-heart {
+        position: fixed;
+        bottom: -40px;
+        font-size: 26px;
+        opacity: 0.4;
+        filter: drop-shadow(0 0 10px #ff4d6d);
+        animation: floatUp linear infinite;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    @keyframes floatUp {
+        from {
+            transform: translateY(0) scale(0.8);
+            opacity: 0;
+        }
+        20% { opacity: 0.4; }
+        to {
+            transform: translateY(-110vh) scale(1.3);
+            opacity: 0;
+        }
+    }
+
+    .card {
+        background: white;
+        padding: 40px;
+        border-radius: 25px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        max-width: 380px;
+        z-index: 2;
+    }
+
+    .kittens {
+        font-size: 60px;
+        margin-bottom: 10px;
+    }
+
+    h1 {
+        color: #ff4d6d;
+        margin-bottom: 30px;
+    }
+
+    .buttons {
+        position: relative;
+        height: 90px;
+    }
+
+    button {
+        border: none;
+        border-radius: 30px;
+        padding: 15px 30px;
+        font-size: 18px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: absolute;
+        top: 25px;
+    }
+
+    #yes {
+        background: #ff4d6d;
+        color: white;
+        left: 15%;
+    }
+
+    #no {
+        background: #ccc;
+        color: #333;
+        left: 65%;
+    }
+
+    #yes:hover {
+        transform: scale(1.1);
+    }
+
+    /* Falling items */
+    .fall {
+        position: fixed;
+        top: -50px;
+        font-size: 30px;
+        animation: fall linear forwards;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    @keyframes fall {
+        to {
+            transform: translateY(110vh) rotate(360deg);
+            opacity: 0;
+        }
+    }
+
+    /* Heart explosion */
+    .heart {
+        position: fixed;
+        font-size: 24px;
+        pointer-events: none;
+        animation: explode 1.2s ease-out forwards;
+        z-index: 3;
+    }
+
+    @keyframes explode {
+        from {
+            transform: translate(0, 0) scale(0.5);
+            opacity: 1;
+        }
+        to {
+            transform: translate(var(--x), var(--y)) scale(1.5);
+            opacity: 0;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+    <div class="kittens">🐱💕🐱</div>
+    <h1>Will you be my Valentine?</h1>
+
+    <div class="buttons">
+        <button id="yes">Yes 💖</button>
+        <button id="no">No 🙈</button>
+    </div>
+</div>
+
+<script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const card = document.getElementById("card");
+
+    // NO button runs away
+    noBtn.addEventListener("mouseenter", () => {
+        const x = Math.random() * 200 - 100;
+        const y = Math.random() * 60 - 30;
+        noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    // YES celebration
+    yesBtn.addEventListener("click", () => {
+        card.innerHTML = `
+            <div style="font-size:70px;">🐱💞🐱</div>
+            <h1>YAAAY!!! 💘</h1>
+            <p>Surrounded by love ✨💗</p>
+        `;
+
+        startFalling();
+        heartExplosion();
+    });
+
+    function startFalling() {
+        const items = ["🎈", "🌸", "🌷", "💐", "🎀"];
+        for (let i = 0; i < 40; i++) {
+            createFallingItem(items[Math.floor(Math.random() * items.length)]);
+        }
+    }
+
+    function createFallingItem(symbol) {
+        const el = document.createElement("div");
+        el.classList.add("fall");
+        el.innerText = symbol;
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = (Math.random() * 3 + 3) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6000);
+    }
+
+    function heartExplosion() {
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
+
+        for (let i = 0; i < 25; i++) {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.innerText = "💖";
+
+            const angle = Math.random() * Math.PI * 2;
+            const distance = Math.random() * 150 + 50;
+
+            heart.style.left = centerX + "px";
+            heart.style.top = centerY + "px";
+            heart.style.setProperty("--x", Math.cos(angle) * distance + "px");
+            heart.style.setProperty("--y", Math.sin(angle) * distance + "px");
+
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1200);
+        }
+    }
+
+    /* Create glowing hearts continuously */
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.classList.add("glow-heart");
+        heart.innerText = "💗";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = (Math.random() * 6 + 6) + "s";
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 12000);
+    }, 700);
+</script>
+
+</body>
+</html>
